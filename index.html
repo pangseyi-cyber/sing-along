@@ -4,132 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>따라 부르기</title>
+<title>연습 목록</title>
 <style>
-:root{color-scheme:dark;--bg:#141016;--ink:#f4eef2;--mut:#b3a9b8;--line:#322838;--red:#e5294d;--yel:#ffd60a}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,"Malgun Gothic",sans-serif}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.w{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#141016;color:#f4eef2;font:17px/1.5 system-ui,"Malgun Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:4px solid #ffd60a;outline-offset:2px}
+.w{max-width:640px;margin:0 auto;padding:20px 16px 24px}
 h1{font-size:32px;line-height:1.1;margin:4px 0 16px}
-.song{display:flex;gap:12px;align-items:center;width:100%;min-height:72px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
-.song div{flex:1}.song b{display:block;font-size:19px}.song span{color:var(--mut);font-size:15px}
-.song em{font-style:normal;font-size:14px;color:var(--mut);flex:none}.song em.ok{background:var(--yel);color:#141016;font-weight:700;border-radius:8px;padding:4px 10px}
-.b{min-height:52px;padding:0 18px;border:2px solid var(--line);border-radius:12px;background:none;font-weight:700}
-.b.r{background:var(--red);border-color:var(--red);color:#fff}.b:disabled{opacity:.4;cursor:default}
-.go{width:100%;min-height:76px;font-size:24px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-label{display:block;font-weight:700;margin:18px 0 6px}
-input,textarea{width:100%;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#1d1721}
-textarea{min-height:180px;line-height:1.7;resize:vertical}
-a{color:var(--yel)}.n{color:var(--mut);font-size:15px;margin:8px 0}
-#ytBox{width:240px;height:200px;margin:16px auto;background:#000}#ytBox iframe{display:block;width:100%;height:100%;border:0}
-#next{font-size:24px;line-height:1.4;font-weight:700;margin:12px 0;min-height:2.8em}
-#drive{min-height:100vh;display:flex;flex-direction:column;text-align:center;background:#000}
-#state{font-size:44px;font-weight:800;line-height:1.2;margin:10vh 0 8px}#cnt{color:var(--mut);font-size:20px}
-#stop{margin:auto auto 0;width:100%;min-height:26vh;font-size:34px;border-radius:24px}
+.song{display:block;width:100%;min-height:88px;margin-bottom:12px;padding:14px 20px;border:0;border-radius:18px;background:#e5294d;color:#fff;text-align:start}
+.song b{display:block;font-size:26px;line-height:1.2}.song span{font-size:16px}
+#msg{font-size:19px;color:#ffd60a;margin:0 0 12px}#msg:empty{display:none}
+#drive{min-height:100vh;display:flex;flex-direction:column;text-align:center}
+#state{font-size:44px;font-weight:800;line-height:1.2;margin:10vh 0 8px}#cnt{color:#b3a9b8;font-size:20px}
+#stop{margin:auto auto 0;width:100%;min-height:30vh;font-size:36px;font-weight:700;border:0;border-radius:24px;background:#e5294d}
+#ytBox{width:240px;height:200px;margin:0 auto 24px;background:#000}#ytBox iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<section id="list" class="w">
- <h1>연습 목록</h1>
- <div id="songs"></div>
- <div class="row"><button class="b" id="add">곡 추가</button></div>
-</section>
-
-<section id="setup" class="w" hidden>
- <button class="b" id="back">연습 목록</button>
- <h1 id="name" style="margin-top:18px"></h1>
- <button class="b r go" id="start">시작</button>
- <div class="row"><button class="b" id="first">처음부터 시작</button></div>
- <p class="n" id="msg" role="status"></p>
- <label for="title">곡 제목</label><input id="title" autocomplete="off">
- <label for="yt">유튜브 주소</label><input id="yt" autocomplete="off" inputmode="url" placeholder="https://youtu.be/...">
- <p class="n"><a id="find" target="_blank" rel="noopener">유튜브에서 이 곡 찾기</a></p>
- <label for="text">가사 (한 줄이 한 소절)</label><textarea id="text" spellcheck="false" placeholder="가사를 붙여 넣으세요"></textarea>
- <label>소절 시작 찍기</label>
- <p class="n" id="tInfo"></p>
- <div class="row"><button class="b" id="tap">찍기 시작</button><button class="b" id="del">이 곡 삭제</button></div>
- <div id="tapBox" hidden>
-  <p id="next"></p>
-  <button class="b r go" id="mark">이 소절 시작</button>
-  <div class="row"><button class="b" id="undo">한 소절 뒤로</button></div>
- </div>
-</section>
-
-<section id="drive" class="w" hidden>
- <div id="state" role="status">준비 중</div><div id="cnt"></div>
- <button class="b r" id="stop">멈춤</button>
-</section>
-<div id="ytBox" hidden><div id="ytPl"></div></div>
+<section id="list" class="w"><h1>연습 목록</h1><p id="msg" role="status"></p><div id="songs"></div></section>
+<section id="drive" class="w" hidden><div id="state" role="status">준비 중</div><div id="cnt"></div><button id="stop">멈춤</button></section>
+<div id="ytBox"><div id="ytPl"></div></div>
 
 <script>
 {
 const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
-/* ---------- 연습 목록 ---------- */
-const mk=(title,artist='',yt='')=>({id:Math.random().toString(36).slice(2),title,artist,yt,text:'',t:[],pos:0});
-let songs=null;
-try{songs=JSON.parse(localStorage.getItem('drive.songs'))}catch(e){}
-if(!Array.isArray(songs))songs=[
- mk('사랑하지 마요','MC THE MAX'),mk('왜','MC THE MAX'),mk('ヒロイン (히로인)','back number'),
- mk('Pretender (프리텐더)','Official髭男dism','https://youtu.be/TQ8WlA2GXbk'),
- mk('ベテルギウス (베텔기우스)','優里','https://youtu.be/cbqvxDTLMps'),mk('Drowning (드라우닝)','WOODZ (우즈)')];
-const save=()=>{try{localStorage.setItem('drive.songs',JSON.stringify(songs))}catch(e){}};
+/* ---------- 연습 목록 ----------
+   lrc: 공개 가사 서비스(lrclib.net)의 번호. 가사는 이 파일에 넣지 않고 쓸 때 받아 온다.
+   off: 가사 시각과 영상 시각의 차이(초). 영상을 바꾸면 다시 맞춰야 한다. */
+const songs=[
+ {name:'행복하지 말아요',by:'M.C the MAX',lang:'ko-KR',yt:'NfDeBiVy_IY',lrc:30348815,off:0},
+ {name:'히로인',by:'back number (최유리 커버)',lang:'ja-JP',yt:'4O6XlCGEpCc',lrc:38704780,off:-3.2},
+ {name:'프리텐더',by:'Official髭男dism (어쿠스틱)',lang:'ja-JP',yt:'0sDmhAItwbI',lrc:16794720,off:2.9},
+ {name:'베텔기우스',by:'優里',lang:'ja-JP',yt:'cbqvxDTLMps',lrc:39694044,off:55},
+ {name:'드라우닝',by:'WOODZ',lang:'ko-KR',yt:'NbKH4iZqq1Y',lrc:42186664,off:0}
+];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pos=store.get('sing.pos')||{};songs.forEach(s=>s.pos=pos[s.lrc]||0);
+const save=()=>{pos[S.lrc]=S.pos;store.set('sing.pos',pos)};
 let S=null;
-const lines=s=>s.text.split('\n').map(x=>x.trim()).filter(Boolean);
-const ytId=u=>{const m=String(u||'').match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m&&m[1]};
-const need=s=>{const n=lines(s).length;return !ytId(s.yt)?'유튜브 주소 필요':!n?'가사 필요':s.t.length<n?'소절 찍기 필요':''};
-function show(id){for(const x of['list','setup','drive'])$(x).hidden=x!==id;$('ytBox').hidden=id==='list'||!ytId(S?.yt);scrollTo(0,0)}
-function drawList(){
- $('songs').innerHTML=songs.map((s,i)=>{const n=need(s);return`<button class="song" data-i="${i}"><div><b>${esc(s.title||'제목 없는 곡')}</b><span>${esc(s.artist||'')}</span></div><em class="${n?'':'ok'}">${n||'준비됨'}</em></button>`}).join('');
-}
-$('songs').onclick=e=>{const b=e.target.closest('.song');if(b)openSong(songs[b.dataset.i])};
-$('add').onclick=()=>{const s=mk('');songs.push(s);save();openSong(s);$('title').focus()};
+function show(id){$('list').hidden=id!=='list';$('drive').hidden=id!=='drive';scrollTo(0,0)}
+function drawList(){$('songs').replaceChildren(...songs.map(s=>{const b=document.createElement('button'),n=document.createElement('b'),a=document.createElement('span');b.className='song';n.textContent=s.name;a.textContent=s.by+(s.pos?` · ${s.pos+1}번째 소절부터`:'');b.append(n,a);b.onclick=()=>begin(s);return b}))}
 
-/* ---------- 곡 준비 ---------- */
-let tapI=-1,delArm=false;
-function openSong(s){S=s;$('title').value=s.title;$('yt').value=s.yt;$('text').value=s.text;$('msg').textContent='';endTap();info();show('setup');loadYt()}
-function info(){
- const n=lines(S).length,k=need(S),p=S.pos>0&&S.pos<n;
- $('name').textContent=S.title||'새 곡';$('start').disabled=!!k;$('start').textContent=k||(p?`이어서 시작 (${S.pos+1}번째 소절)`:'시작');$('first').hidden=!!k||!p;
- $('tInfo').textContent=!n?'가사를 먼저 넣어 주세요.':S.t.length>=n?`${n}소절 모두 찍었어요.`:`노래를 들으면서 소절이 시작될 때마다 버튼을 눌러요. 곡마다 한 번만 하면 돼요. (${S.t.length}/${n})`;
- $('tap').disabled=!n||!ytId(S.yt);
- $('find').href='https://www.youtube.com/results?search_query='+encodeURIComponent(((S.artist||'')+' '+S.title).trim());
+/* ---------- 가사 받기 ---------- */
+async function getLyrics(s){
+ if(s.L)return;
+ let raw=store.get('sing.lrc.'+s.lrc);
+ if(!raw){const x=await fetch('https://lrclib.net/api/get/'+s.lrc);if(!x.ok)throw 0;raw=(await x.json()).syncedLyrics;if(!raw)throw 0;store.set('sing.lrc.'+s.lrc,raw)}
+ const L=[],T=[];
+ for(const l of raw.split('\n')){const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*\S)/);if(!m)continue;const t=Math.max(0,+m[1]*60+ +m[2]+s.off);
+  // 3초도 안 되는 짧은 줄은 앞줄과 묶어 한 소절로
+  if(L.length&&t-T[T.length-1]<3)L[L.length-1]+=' '+m[3];else{L.push(m[3]);T.push(t)}}
+ if(!L.length)throw 0;s.L=L;s.t=T;
 }
-$('title').oninput=()=>{S.title=$('title').value;save();info()};
-$('yt').onchange=()=>{S.yt=$('yt').value.trim();S.t=[];S.pos=0;save();info();$('ytBox').hidden=!ytId(S.yt);loadYt()};
-$('text').oninput=()=>{
- const before=lines(S).length,raw=$('text').value,T=[];
- // [01:23.45] 가사 형식을 붙여 넣으면 시작 시각까지 같이 읽는다
- const L=raw.split('\n').map(l=>{const m=l.match(/^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);if(m&&m[3].trim())T.push(+m[1]*60+ +m[2]);return m?m[3]:l});
- S.text=L.join('\n');const n=lines(S).length;
- if(T.length&&T.length===n){S.t=T;$('text').value=S.text}else if(n!==before)S.t=[];
- if(n!==before)S.pos=0;save();info();
-};
-$('back').onclick=()=>{endTap();pause();drawList();show('list')};
-$('del').onclick=()=>{if(!delArm){delArm=true;$('del').textContent='한 번 더 누르면 삭제';setTimeout(()=>{delArm=false;$('del').textContent='이 곡 삭제'},3000);return}songs=songs.filter(x=>x!==S);save();$('back').click()};
-function endTap(){tapI=-1;$('tapBox').hidden=true;$('tap').textContent='찍기 시작'}
-function tapDraw(){$('next').textContent=lines(S)[tapI]||''}
-$('tap').onclick=()=>{if(tapI>=0){endTap();pause();info();return}if(!Y.ready){$('msg').textContent='유튜브를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.';return}if(Y.err){$('msg').textContent='이 영상은 여기서 재생할 수 없어요. 같은 곡의 다른 영상 주소를 넣어 주세요.';scrollTo(0,0);return}tapI=0;S.t=[];S.pos=0;$('tap').textContent='그만 찍기';$('tapBox').hidden=false;tapDraw();$('tapBox').scrollIntoView();Y.p.seekTo(0,true);Y.p.playVideo()};
-$('mark').onclick=()=>{S.t[tapI++]=Math.max(0,Y.p.getCurrentTime()-.2);save();if(tapI>=lines(S).length){setTimeout(()=>{pause()},4000);endTap()}else tapDraw();info()};
-$('undo').onclick=()=>{if(tapI<1)return;tapI--;const t=S.t[tapI];S.t.length=tapI;Y.p.seekTo(Math.max(0,t-3),true);tapDraw();info()};
 
 /* ---------- 유튜브 ---------- */
-const Y={p:null,ready:false,id:null,state:-1,err:0};let api=null;
+const Y={p:null,ready:false,state:-1,err:0};
 const pause=()=>{if(Y.ready)Y.p.pauseVideo()};
-async function loadYt(){
- const id=ytId(S.yt);pause();if(!id||id===Y.id)return;Y.id=id;Y.err=0;
- try{await(api||(api=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const c=document.createElement('script');c.src='https://www.youtube.com/iframe_api';c.onerror=()=>{api=null;Y.id=null;no()};document.body.append(c)})))}catch(e){$('msg').textContent='유튜브에 연결하지 못했어요. 인터넷을 확인해 주세요.';return}
- if(Y.p){if(Y.ready)Y.p.cueVideoById(Y.id);return}
- Y.p=new YT.Player('ytPl',{videoId:Y.id,playerVars:{playsinline:1,rel:0},events:{
-  onReady:()=>{Y.ready=true;if(Y.id!==id)Y.p.cueVideoById(Y.id)},onStateChange:e=>{Y.state=e.data},
-  onError:e=>{Y.err=e.data;$('msg').textContent='이 영상은 여기서 재생할 수 없어요. 같은 곡의 다른 영상 주소를 넣어 주세요.'}}});
-}
+window.onYouTubeIframeAPIReady=()=>{Y.p=new YT.Player('ytPl',{videoId:songs[0].yt,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{Y.ready=true},onStateChange:e=>{Y.state=e.data},onError:e=>{Y.err=e.data}}})};
 async function playSeg(i,alive){
- const a=S.t[i],b=Math.min(S.t[i+1]>a?S.t[i+1]:a+8,a+20),end=performance.now()+(b-a)*1000+12000;let on=false;
+ const a=S.t[i],b=Math.min(S.t[i+1]>a?S.t[i+1]:a+8,a+10),end=performance.now()+(b-a)*1000+12000;let on=false;
  Y.p.seekTo(a,true);Y.p.playVideo();
  while(alive()&&performance.now()<end){await sleep(80);const c=Y.p.getCurrentTime();if(Y.state===1&&Math.abs(c-a)<2)on=true;if(on&&c>=b-.05)break}
  pause();return on;
@@ -171,19 +105,23 @@ function listen(text,lang,ms,thr){return new Promise(ok=>{
 /* ---------- 운전 중 연습 ---------- */
 let run=0,lock=null;const TRY=5;
 function halt(){run++;syn?.cancel();try{rec?.abort()}catch(e){}pause();lock?.release?.().catch(()=>{});lock=null}
-$('stop').onclick=()=>{halt();info();show('setup')};
-async function begin(from){
- const my=++run,alive=()=>my===run,L=lines(S),lang=/[\u3041-\u30FA]/.test(S.text)?'ja-JP':'ko-KR';let judge=!!SR;
- const fail=t=>{if(!alive())return;halt();info();show('setup');$('msg').textContent=t};
- endTap();ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('state').textContent='준비 중';$('cnt').textContent='';show('drive');
- say('시작할게요');
+$('stop').onclick=()=>{halt();drawList();show('list')};
+async function begin(s){
+ S=s;const from=s.pos;
+ const my=++run,alive=()=>my===run,lang=s.lang;let judge=!!SR;
+ const fail=t=>{if(!alive())return;halt();drawList();show('list');$('msg').textContent=t;say(t)};
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('state').textContent='준비 중';$('cnt').textContent='';show('drive');
+ $('msg').textContent='';Y.err=0;Y.state=-1;if(Y.ready)Y.p.loadVideoById({videoId:s.yt,startSeconds:0});
+ say(s.name+', 시작할게요');
  try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
  // 출발 전에 유튜브와 마이크가 되는지 먼저 확인
  const w=performance.now()+8000;while(alive()&&!Y.ready&&performance.now()<w)await sleep(100);
- if(!alive())return;if(!Y.ready||Y.err)return fail('유튜브 영상을 재생할 수 없어요. 주소나 인터넷을 확인해 주세요.');
- Y.p.playVideo();const w2=performance.now()+7000;while(alive()&&Y.state!==1&&performance.now()<w2)await sleep(100);
+ if(!alive())return;if(!Y.ready)return fail('유튜브에 연결하지 못했어요. 인터넷을 확인해 주세요.');
+ let L;try{await getLyrics(s);L=s.L}catch(e){return fail('가사를 받아오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')}
+ if(!alive())return;if(Y.err)return fail('이 곡은 지금 유튜브에서 재생할 수 없어요.');
+ if(Y.state!==1)Y.p.loadVideoById({videoId:s.yt,startSeconds:0});const w2=performance.now()+25000;while(alive()&&Y.state!==1&&performance.now()<w2)await sleep(100);
  const played=Y.state===1;pause();if(!alive())return;
- if(!played)return fail('유튜브 화면의 재생 단추를 한 번 누른 다음, 다시 시작해 주세요.');
+ if(!played)return fail('아래 유튜브 화면을 한 번 누른 다음, 곡을 다시 눌러 주세요.');
  if(judge)try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(e){return fail('마이크를 허용해야 따라 부른 걸 들을 수 있어요.')}
  if(!alive())return;
  if(!judge)await say('이 폰에서는 맞게 불렀는지 확인할 수 없어서, 두 번씩 반복할게요.');
@@ -205,11 +143,11 @@ async function begin(from){
   $('cnt').textContent=`${i+1} / ${L.length} 소절`;const t=L[i];
   let ok=await step(k=>{st('듣기');return speak(t,lang,k?.65:.8).then(()=>true)},'따라 읽기',t,4000+t.length*350,.7);
   if(!alive())return;if(!ok)return false;
-  const d=Math.min((S.t[i+1]>S.t[i]?S.t[i+1]-S.t[i]:8),20)*1000;
+  const d=Math.min((S.t[i+1]>S.t[i]?S.t[i+1]-S.t[i]:8),10)*1000;
   ok=await step(()=>{st('원곡 듣기');return playSeg(i,alive)},'따라 부르기',t,d+4000,.5);
   return ok;
  }
- let q=L.map((_,i)=>i).slice(from),main=true;
+ let q=L.map((_,i)=>i).slice(from<L.length?from:0),main=true;
  while(q.length){
   const later=[];
   for(const i of q){
@@ -220,14 +158,14 @@ async function begin(from){
   }
   main=false;q=later;if(q.length)await say('어려웠던 소절을 다시 해 볼게요');if(!alive())return;
  }
- S.pos=0;save();await say('이 곡을 끝까지 다 했어요');if(alive()){halt();info();show('setup')}
+ S.pos=0;save();await say('이 곡을 끝까지 다 했어요');if(alive()){halt();drawList();show('list')}
 }
-$('start').onclick=()=>begin(S.pos<lines(S).length?S.pos:0);$('first').onclick=()=>begin(0);
-
 /* ---------- 시작 ---------- */
 drawList();
-const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js';
-sc.onload=()=>kuromoji.builder({dicPath:'dict/'}).build((e,t)=>{if(!e)tok=t});document.body.append(sc);
+const js=(u,f)=>{const c=document.createElement('script');c.src=u;if(f)c.onload=f;document.body.append(c)};
+js('https://www.youtube.com/iframe_api');
+js('https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js',()=>kuromoji.builder({dicPath:'dict/'}).build((e,t)=>{if(!e)tok=t}));
+songs.forEach(s=>getLyrics(s).catch(()=>{})); // 미리 받아 두기
 }
 </script>
 </body>
