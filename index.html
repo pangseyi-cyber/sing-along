@@ -18,13 +18,18 @@ h1{font-size:32px;line-height:1.1;margin:4px 0 16px}
 #state{font-size:44px;font-weight:800;line-height:1.2;margin:10vh 0 8px}#cnt{color:#b3a9b8;font-size:20px}
 #stop{margin:auto auto 0;width:100%;min-height:30vh;font-size:36px;font-weight:700;border:0;border-radius:24px;background:#e5294d}
 #ytBox{width:240px;height:200px;margin:0 auto 24px;background:#000}#ytBox iframe{display:block;width:100%;height:100%;border:0}
+.hint{font-size:19px;margin:-8px 0 14px}
+#voBtn{display:block;width:100%;min-height:72px;margin:4px 0 12px;border:2px solid #f4eef2;border-radius:18px;background:transparent;font-size:22px;font-weight:700}
+#back{min-height:48px;padding:0 18px;margin-bottom:14px;border:2px solid #6b6070;border-radius:12px;background:transparent;font-weight:700}
 </style>
 </head>
 <body>
-<section id="list" class="w"><h1>연습 목록</h1><p id="msg" role="status"></p><div id="songs"></div></section>
+<section id="list" class="w"><h1>연습 목록</h1><p class="hint">곡을 누르면 바로 시작해요.</p><p id="msg" role="status"></p><div id="songs"></div><button id="voBtn">내 목소리 진단</button></section>
+<section id="voice" class="w" hidden><button id="back">← 연습 목록</button><h1>내 목소리 진단</h1><div id="vbox"></div></section>
 <section id="drive" class="w" hidden><div id="state" role="status">준비 중</div><div id="cnt"></div><button id="stop">멈춤</button></section>
 <div id="ytBox"><div id="ytPl"></div></div>
 
+<script src="voice.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -43,7 +48,7 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const pos=store.get('sing.pos')||{};songs.forEach(s=>s.pos=pos[s.lrc]||0);
 const save=()=>{pos[S.lrc]=S.pos;store.set('sing.pos',pos)};
 let S=null;
-function show(id){$('list').hidden=id!=='list';$('drive').hidden=id!=='drive';scrollTo(0,0)}
+function show(id){$('list').hidden=id!=='list';$('drive').hidden=id!=='drive';$('voice').hidden=id!=='voice';$('ytBox').hidden=id==='voice';scrollTo(0,0)}
 function drawList(){$('songs').replaceChildren(...songs.map(s=>{const b=document.createElement('button'),n=document.createElement('b'),a=document.createElement('span');b.className='song';n.textContent=s.name;a.textContent=s.by+(s.pos?` · ${s.pos+1}번째 소절부터`:'');b.append(n,a);b.onclick=()=>begin(s);return b}))}
 
 /* ---------- 가사 받기 ---------- */
@@ -160,6 +165,13 @@ async function begin(s){
  }
  S.pos=0;save();await say('이 곡을 끝까지 다 했어요');if(alive()){halt();drawList();show('list')}
 }
+/* ---------- 목소리 진단 ----------
+   진단은 여기서 다 하고, 추천과 코치는 클로드가 답하는 아티팩트로 결과 번호를 실어 넘긴다. */
+const ART='https://claude.ai/artifact/5NBKXuhqWZuWmviLpfbQam';let vl=null;
+$('voBtn').onclick=()=>{show('voice');if(vl)vl.home();else vl=VoiceLab.mount($('vbox'),{
+ after:r=>`<a class="go hot wide" data-go href="${ART}#${VoiceLab.toCode(r)}">이 결과로 노래 추천·발성 코치 받기</a><p class="mu">클로드로 넘어가요. 결과가 안 보이면 거기 빈칸에 붙여 넣으세요. 누를 때 자동으로 복사돼요.</p>`,
+ wired:(b,r)=>{b.querySelector('[data-go]').onclick=()=>{navigator.clipboard?.writeText(VoiceLab.toCode(r)).catch(()=>{})}}})};
+$('back').onclick=()=>{vl?.quit();show('list')};
 /* ---------- 시작 ---------- */
 drawList();
 const js=(u,f)=>{const c=document.createElement('script');c.src=u;if(f)c.onload=f;document.body.append(c)};
